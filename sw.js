@@ -1,5 +1,5 @@
-// バージョンアップのたびに数字を上げる（ot-v1 → ot-v2 …）
-const VERSION = 'ot-v1';
+// バージョンアップのたびに数字を上げる（ot-v2 → ot-v2 …）
+const VERSION = 'ot-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

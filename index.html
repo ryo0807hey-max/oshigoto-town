@@ -41,12 +41,13 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .town p{margin:6px 0 0;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .town svg{display:block;width:100%;height:auto;margin-top:8px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px) 4px;max-width:1240px;margin:auto}
-.seg{display:flex;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px}
-.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;color:var(--sub)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:18px;padding:6px 4px;min-height:52px;font-weight:700;color:var(--sub);line-height:1.2;font-size:15px}
+.seg button small{display:block;font-size:12px;font-weight:500}
 .seg button.on{background:var(--sun);color:#3a2a1a}
-.tot{font-weight:700;color:var(--sub)}
-.tot b{color:var(--red);font-size:22px}
-.snd{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 14px;font-weight:700}
+.bookBtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;min-height:52px;padding:0 18px;font-weight:900;font-size:17px;background:var(--red);color:#fff;box-shadow:0 4px 0 #a83322}
+.bookBtn b{background:#fff;color:var(--red);border-radius:999px;padding:0 10px;font-size:16px}
+.snd{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:52px;padding:0 14px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px max(5vw,16px);max-width:1240px;margin:auto}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .job{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:var(--card);border-radius:22px;padding:0 0 14px;overflow:hidden;box-shadow:0 4px 0 var(--line);transition:transform .1s}
@@ -74,14 +75,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
     </svg>
   </header>
   <div class="bar">
-    <div class="seg" role="group" aria-label="むずかしさ">
-      <button id="mSmall">ちいさい子</button><button id="mBig">おおきい子</button>
-    </div>
-    <span class="tot">あつめたスタンプ <b id="total">0</b></span>
+    <div class="seg" role="group" aria-label="むずかしさ" id="seg"></div>
+    <button class="bookBtn" id="bookBtn">📒 スタンプちょう <b id="total">0</b></button>
     <button class="snd" id="sndBtn">おと ON</button>
   </div>
   <div class="grid" id="grid"></div>
-  <p class="note">ちいさい子＝3さいくらい〜（えだけでOK）、おおきい子＝小学生（よみかき・けいさんあり）</p>
+  <p class="note">ちいさい子＝3さいくらい〜（えだけでOK）／1〜3ねんせい＝よみかき・たしざん／4〜6ねんせい＝スピードアップ・おつり・かんじ。スタンプは むずかしさごとに べつべつに たまります。</p>
 </main>
 
 <style>
@@ -108,6 +107,32 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div class="say" id="say"></div>
   <div id="stage"></div>
 </section>
+
+<style>
+#book{position:fixed;inset:0;overflow-y:auto;background:var(--bg);z-index:5;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#book .top{position:sticky;top:0;z-index:2;background:var(--red)}
+.btabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px max(5vw,16px) 4px;max-width:1240px;margin:auto}
+.btabs button{border:2px solid var(--line);background:var(--card);border-radius:16px;min-height:48px;font-weight:900;font-size:14px;line-height:1.2;color:var(--sub)}
+.btabs button.on{background:var(--sun);border-color:var(--sun);color:#3a2a1a}
+.bsum{max-width:1240px;margin:auto;padding:6px max(5vw,16px);font-weight:900;font-size:18px}
+.bsum b{color:var(--red);font-size:28px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:6px max(5vw,16px);max-width:1240px;margin:auto}
+.pg{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 0 var(--line);background-image:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px)}
+.pg h3{margin:0 0 2px;font-size:18px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
+.pg h3 span{color:var(--sun);white-space:nowrap}
+.pg p{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:clamp(20px,6vw,30px);background:var(--card)}
+.slot.on{border:3px solid var(--red);background:light-dark(#fff1ee,#45302e);box-shadow:inset 0 0 0 3px light-dark(#fff,#2a3346);animation:pop .4s}
+.more{margin-top:8px;font-weight:900;color:var(--red);font-size:14px}
+</style>
+<section id="book" class="hide">
+  <div class="top"><button id="bookBack" aria-label="もどる">←</button><h2>📒 スタンプちょう</h2></div>
+  <div class="btabs" id="btabs"></div>
+  <div class="bsum" id="bsum"></div>
+  <div class="pages" id="pages"></div>
+</section>
+
 
 <style>
 /* パン屋 */
@@ -163,6 +188,17 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .house .mb small{display:block;font-size:12px}
 </style>
 
+<style>
+.foods.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.foods .nm{font-size:20px;font-weight:900;color:var(--ink)}
+.fed{text-align:center;font-weight:900;color:var(--red);min-height:24px}
+.houses.many{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.houses.many .roof{height:26px}
+.houses.many .wall{min-height:62px;flex-direction:column;gap:2px;padding:4px 2px}
+.houses.many .mb{font-size:15px;padding:2px 4px}
+.houses.many .mb small{font-size:13px}
+.newrec{color:var(--red);font-weight:900}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -170,8 +206,16 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let mode=store.get('oshigoto-mode','small'),soundOn=store.get('oshigoto-sound',true),stamps=store.get('oshigoto-stamps',{});
-const big=()=>mode==='big';
+
+const MODES=[{id:'small',n:'ちいさい子',s:'3さい〜'},{id:'low',n:'1〜3ねんせい',s:'ていがくねん'},{id:'high',n:'4〜6ねんせい',s:'こうがくねん'}];
+const MN=id=>MODES.find(m=>m.id===id).n;
+let mode=store.get('oshigoto-mode','small');if(mode==='big')mode='low';if(!MODES.some(m=>m.id===mode))mode='small';
+let soundOn=store.get('oshigoto-sound',true);
+let stamps=store.get('oshigoto-stamps-v2',null),best=store.get('oshigoto-best',{small:{},low:{},high:{}});
+if(!stamps){stamps={small:{},low:{},high:{}};const old=store.get('oshigoto-stamps',null);if(old&&typeof old==='object')stamps[mode]=old;store.set('oshigoto-stamps-v2',stamps)}
+for(const m of MODES){stamps[m.id]=stamps[m.id]||{};best[m.id]=best[m.id]||{}}
+const L=(s,l,h)=>mode==='small'?s:mode==='low'?l:h;
+const sumOf=m=>Object.values(stamps[m]||{}).reduce((a,b)=>a+b,0);
 
 let ac;
 function snd(f,d=.12,type='sine',vol=.18,delay=0){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -181,8 +225,8 @@ const sFan=()=>[523,659,784,1047].forEach((f,i)=>snd(f,.28,'triangle',.2,i*.13))
 
 const seat=c=>`<svg viewBox="0 0 60 60"><rect x="15" y="3" width="30" height="36" rx="10" fill="${c}"/><rect x="19" y="7" width="8" height="26" rx="4" fill="#fff" opacity=".28"/><rect x="9" y="34" width="42" height="15" rx="7" fill="${c}"/><rect x="9" y="42" width="42" height="7" rx="3" fill="#000" opacity=".18"/><rect x="13" y="49" width="6" height="9" rx="2" fill="#555"/><rect x="41" y="49" width="6" height="9" rx="2" fill="#555"/></svg>`;
 
-const BREADS=[{e:'🥐',n:'クロワッサン',p:150},{e:'🍞',n:'しょくパン',p:200},{e:'🥖',n:'フランスパン',p:250},{e:'🥯',n:'ベーグル',p:150},{e:'🥨',n:'プレッツェル',p:100},{e:'🍩',n:'ドーナツ',p:100}];
-const COLORS=[{n:'あか',c:'#e84a3c'},{n:'あお',c:'#2f7fd8'},{n:'きいろ',c:'#f4c430'},{n:'みどり',c:'#3aa856'}];
+const BREADS=[{e:'🥐',n:'クロワッサン',p:150,h:130},{e:'🍞',n:'しょくパン',p:200,h:180},{e:'🥖',n:'フランスパン',p:250,h:240},{e:'🥯',n:'ベーグル',p:150,h:160},{e:'🥨',n:'プレッツェル',p:100,h:90},{e:'🍩',n:'ドーナツ',p:100,h:110}];
+const COLORS=[{n:'あか',c:'#e84a3c'},{n:'あお',c:'#2f7fd8'},{n:'きいろ',c:'#f4c430'},{n:'みどり',c:'#3aa856'},{n:'むらさき',c:'#8e5bd6'},{n:'オレンジ',c:'#f28a2e'}];
 const ANIMALS=[['🐰','うさぎ','🥕','にんじん'],['🐼','パンダ','🎋','たけ'],['🦁','ライオン','🍖','おにく'],['🐵','おさる','🍌','バナナ'],['🐧','ペンギン','🐟','さかな'],['🐿️','リス','🌰','どんぐり'],['🐘','ぞう','🍎','りんご'],['🐮','うし','🌾','わら']];
 
 const JOBS=[
@@ -194,15 +238,31 @@ const JOBS=[
 {id:'mail',name:'ゆうびんやさん',e:'📮',c:'#d9463b',d:'てがみを ただしい いえに とどけよう',run:mail}];
 
 function renderHome(){
-  $('#mSmall').classList.toggle('on',!big());$('#mBig').classList.toggle('on',big());
+  $('#seg').innerHTML=MODES.map(m=>`<button data-m="${m.id}" class="${m.id===mode?'on':''}">${m.n}<small>${m.s}</small></button>`).join('');
   $('#sndBtn').textContent=soundOn?'おと ON':'おと OFF';
-  $('#total').textContent=Object.values(stamps).reduce((a,b)=>a+b,0);
-  $('#grid').innerHTML=JOBS.map(j=>`<button class="job" data-id="${j.id}" style="--c:${j.c}"><div class="pic"><span>${j.e}</span></div><h2>${j.name}</h2><p>${j.d}</p><div class="st">スタンプ ${'●'.repeat(Math.min(stamps[j.id]||0,5))}${(stamps[j.id]||0)>5?' ×'+stamps[j.id]:''}${stamps[j.id]?'':'まだ なし'}</div></button>`).join('');
+  $('#total').textContent=sumOf(mode);
+  $('#grid').innerHTML=JOBS.map(j=>{const n=stamps[mode][j.id]||0,b=best[mode][j.id]||0;return `<button class="job" data-id="${j.id}" style="--c:${j.c}"><div class="pic"><span>${j.e}</span></div><h2>${j.name}</h2><p>${j.d}</p><div class="st">${n?`スタンプ ${n}こ　${'★'.repeat(b)}`:'スタンプ まだ なし'}</div></button>`}).join('');
 }
-$('#mSmall').onclick=()=>{mode='small';store.set('oshigoto-mode',mode);snd(520);renderHome()};
-$('#mBig').onclick=()=>{mode='big';store.set('oshigoto-mode',mode);snd(700);renderHome()};
+$('#seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;store.set('oshigoto-mode',mode);snd(520+MODES.findIndex(m=>m.id===mode)*120);renderHome()};
 $('#sndBtn').onclick=()=>{soundOn=!soundOn;store.set('oshigoto-sound',soundOn);renderHome();snd(600)};
 $('#grid').onclick=e=>{const b=e.target.closest('.job');if(b)start(JOBS.find(j=>j.id===b.dataset.id))};
+
+/* ---------- スタンプちょう ---------- */
+let bookMode=mode;
+function renderBook(){
+  $('#btabs').innerHTML=MODES.map(m=>`<button data-m="${m.id}" class="${m.id===bookMode?'on':''}">${m.n}<br>${sumOf(m.id)}こ</button>`).join('');
+  const tot=sumOf(bookMode);
+  $('#bsum').innerHTML=`${MN(bookMode)}の スタンプ ぜんぶで <b>${tot}</b>こ${tot?'':'　あそぶと スタンプが もらえるよ'}`;
+  $('#pages').innerHTML=JOBS.map(j=>{
+    const n=stamps[bookMode][j.id]||0,b=best[bookMode][j.id]||0,page=Math.min(10,n);
+    const slots=Array.from({length:10},(_,i)=>i<page?`<span class="slot on" style="transform:rotate(${(i*37%21)-10}deg)">${j.e}</span>`:'<span class="slot"></span>').join('');
+    return `<div class="pg"><h3>${j.e} ${j.name}<span>${b?'★'.repeat(b)+'☆'.repeat(3-b):''}</span></h3><p>${n?`${n}かい クリア${b?"　ベストきろく":""}`:'まだ あそんでいないよ'}</p><div class="slots">${slots}</div>${n>10?`<div class="more">＋ ${n-10}こ（ぜんぶで ${n}こ）</div>`:''}</div>`;
+  }).join('');
+}
+function openBook(){bookMode=mode;renderBook();$('#book').classList.remove('hide');$('#book').scrollTop=0;snd(700)}
+$('#bookBtn').onclick=openBook;
+$('#bookBack').onclick=()=>{$('#book').classList.add('hide');renderHome()};
+$('#btabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;bookMode=b.dataset.m;snd(600);renderBook()};
 
 let cur=null,cleanup=null,miss=0;
 const stage=$('#stage');
@@ -213,12 +273,15 @@ const api={
   bad(el){sNg();miss++;if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}},
   finish(){
     if(cleanup){cleanup();cleanup=null}
-    stamps[cur.id]=(stamps[cur.id]||0)+1;store.set('oshigoto-stamps',stamps);
-    const s=miss<=1?3:miss<=3?2:1;sFan();
+    stamps[mode][cur.id]=(stamps[mode][cur.id]||0)+1;store.set('oshigoto-stamps-v2',stamps);
+    const s=miss<=1?3:miss<=3?2:1,prev=best[mode][cur.id]||0;
+    if(s>prev){best[mode][cur.id]=s;store.set('oshigoto-best',best)}
+    sFan();
     const r=document.createElement('div');r.className='res';
-    r.innerHTML=`<div class="box"><div class="stamp">${cur.e}</div><h3>おしごと かんりょう！</h3><div class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div><p>${cur.name}の スタンプを もらったよ</p><button id="again">もういちど</button><button id="other">ほかの おしごと</button></div>`;
+    r.innerHTML=`<div class="box"><div class="stamp">${cur.e}</div><h3>おしごと かんりょう！</h3><div class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>${s>prev&&prev?'<p class="newrec">ベストきろく こうしん！</p>':''}<p>${cur.name}の スタンプを もらったよ<br>（${MN(mode)}　${stamps[mode][cur.id]}こめ）</p><button id="again">もういちど</button><button id="toBook">スタンプちょうを みる</button><button id="other">ほかの おしごと</button></div>`;
     stage.appendChild(r);
     r.querySelector('#again').onclick=()=>start(cur);
+    r.querySelector('#toBook').onclick=()=>{goHome();openBook()};
     r.querySelector('#other').onclick=goHome;
   }};
 function start(job){
@@ -236,29 +299,35 @@ function loop(fn){let id,last=performance.now();const f=t=>{const dt=Math.min(.0
 
 /* ---------- パンやさん ---------- */
 function bakery(st,a){
-  const R=big()?5:3;let r=0,need=[],order=[],busy=false;
-  st.innerHTML=`<div class="cust"><div class="who"></div><div class="bubble"></div></div><div class="tray"></div><div class="shelf">${BREADS.map((b,i)=>`<button class="btn" data-i="${i}"><span class="em">${b.e}</span><small>${b.n}${big()?'<br>'+b.p+'えん':''}</small></button>`).join('')}</div><div class="pay"></div>`;
+  const R=L(3,5,6),hi=mode==='high',price=b=>hi?b.h:b.p;let r=0,need=[],order=[],busy=false;
+  st.innerHTML=`<div class="cust"><div class="who"></div><div class="bubble"></div></div><div class="tray"></div><div class="shelf">${BREADS.map((b,i)=>`<button class="btn" data-i="${i}"><span class="em">${b.e}</span><small>${b.n}${mode!=='small'?'<br>'+price(b)+'えん':''}</small></button>`).join('')}</div><div class="pay"></div>`;
   const who=st.querySelector('.who'),bub=st.querySelector('.bubble'),tray=st.querySelector('.tray'),pay=st.querySelector('.pay'),shelf=st.querySelector('.shelf');
   function next(){
     busy=false;pay.innerHTML='';tray.innerHTML='';shelf.classList.remove('hide');
-    const n=big()?2+rnd(2):1;order=Array.from({length:n},()=>rnd(BREADS.length));need=order.slice();
+    const n=L(1,2+rnd(2),3+rnd(2));order=Array.from({length:n},()=>rnd(BREADS.length));need=order.slice();
     who.textContent=pick(['👧','👦','👵','👴','👩','👨','🧑‍🍳','🐻']);
     bub.innerHTML=order.map(i=>`<span data-i="${i}">${BREADS[i].e}</span>`).join('');
-    a.say(big()?'この パンを トレイに のせてね':'この パンを タッチしてね');
+    a.say(L('この パンを タッチしてね','この パンを トレイに のせてね','ちゅうもんの パンを トレイに のせよう'));
   }
   shelf.onclick=e=>{
     const b=e.target.closest('[data-i]');if(!b||busy)return;const i=+b.dataset.i,k=need.indexOf(i);
     if(k<0){a.bad(b);a.say('それは ちゅうもんに ないよ');return}
     need.splice(k,1);a.good();tray.insertAdjacentHTML('beforeend',`<span style="animation:pop .3s">${BREADS[i].e}</span>`);
     const sp=bub.querySelector(`span[data-i="${i}"]:not(.got)`);if(sp)sp.classList.add('got');
-    if(!need.length){busy=true;big()?checkout():done()}
+    if(!need.length){busy=true;mode==='small'?done():checkout()}
   };
+  function ask(q,ans,opts,then){
+    shelf.classList.add('hide');a.say(q);
+    pay.innerHTML=shuffle([...new Set([ans,...opts])].slice(0,3)).map(v=>`<button class="btn" data-v="${v}">${v}えん</button>`).join('');
+    pay.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(+b.dataset.v===ans){pay.onclick=null;a.good();then()}else{a.bad(b);a.say('もういちど けいさん してみよう')}};
+  }
   function checkout(){
-    const t=order.reduce((s,i)=>s+BREADS[i].p,0);
-    const ch=shuffle([t,t+50,t>150?t-50:t+100]);
-    shelf.classList.add('hide');a.say('おかいけいは いくら？');
-    pay.innerHTML=ch.map(v=>`<button class="btn" data-v="${v}">${v}えん</button>`).join('');
-    pay.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(+b.dataset.v===t){pay.onclick=null;done()}else{a.bad(b);a.say('もういちど たしざん してみよう')}};
+    const t=order.reduce((s,i)=>s+price(BREADS[i]),0);
+    if(!hi){ask('おかいけいは いくら？',t,[t+50,t>150?t-50:t+100,t+100],done);return}
+    ask('ごうけいは いくら？',t,[t+10,t-10,t+100],()=>{
+      const c=1000-t;
+      setTimeout(()=>ask(`1000えん もらったよ。おつりは いくら？`,c,[c+10,c-10,c+100].filter(v=>v>0),done),400);
+    });
   }
   function done(){r++;a.set(r,R);a.good();a.say(pick(['ありがとう！おいしそう！','またくるね！','いいにおい！']));setTimeout(()=>r>=R?a.finish():next(),1000)}
   a.set(0,R);next();
@@ -266,13 +335,13 @@ function bakery(st,a){
 
 /* ---------- 運転士 ---------- */
 function train(st,a){
-  const ST=shuffle(['もりの えき','うみの えき','おしろまえ','ゆうえんち','どうぶつえん']).slice(0,big()?4:3);
-  const V0=big()?210:130,DEC=big()?280:0,TOL=big()?[12,35]:[25,70];
+  const ST=shuffle(['もりの えき','うみの えき','おしろまえ','ゆうえんち','どうぶつえん','はなばたけ']).slice(0,L(3,4,5));
+  const V0=L(130,210,270),DEC=L(0,280,320),TOL=L([25,70],[12,35],[8,22]);
   let i=0,x,v,braked,stopped,wait=false;
   st.innerHTML=`<div class="rail"><div class="track"></div><div class="plat"><span class="sign"></span><i></i></div><div class="train">🚃🚃🚃</div></div><button class="btn brake">ブレーキ！</button>`;
   const rail=st.querySelector('.rail'),plat=st.querySelector('.plat'),tr=st.querySelector('.train'),track=st.querySelector('.track');
-  let off=0;
-  function reset(){x=rail.clientWidth+60;v=V0;braked=false;stopped=false;wait=false;plat.querySelector('.sign').textContent=ST[i];a.say(`つぎは「${ST[i]}」。「ここ」で とめてね`)}
+  let off=0,vs=V0;
+  function reset(){x=rail.clientWidth+60;vs=mode==='high'?V0*(.8+Math.random()*.4):V0;v=vs;braked=false;stopped=false;wait=false;plat.querySelector('.sign').textContent=ST[i];a.say(`つぎは「${ST[i]}」。「ここ」で とめてね${mode==='high'?'（スピードが かわるよ）':''}`)}
   const front=()=>tr.offsetLeft+tr.offsetWidth;
   function brake(){if(braked||wait)return;braked=true;snd(300,.3,'sawtooth',.06);if(!DEC)v=0}
   st.querySelector('.brake').onclick=brake;rail.onclick=brake;
@@ -284,7 +353,7 @@ function train(st,a){
     const d=x-front();
     if(d<-120&&!stopped){wait=true;a.bad();a.say('とおりすぎちゃった！もういちど');setTimeout(reset,1300);return}
     if(braked&&v===0&&!stopped){
-      if(d>TOL[1]*3){wait=true;a.say('まだ えきは さきだよ。すすもう！');setTimeout(()=>{braked=false;v=V0;wait=false},900);return}
+      if(d>TOL[1]*3){wait=true;a.say('まだ えきは さきだよ。すすもう！');setTimeout(()=>{braked=false;v=vs;wait=false},900);return}
       stopped=true;wait=true;const g=Math.abs(d);
       let msg;if(g<=TOL[0])msg='ぴったり！すごい！';else if(g<=TOL[1])msg='いいね！';else{msg=d>0?'ちょっと てまえ！':'ちょっと いきすぎ！';miss++}
       a.good();a.say(`${msg} 「${ST[i]}」に とうちゃく 🚶‍♀️🚶`);
@@ -298,13 +367,13 @@ function train(st,a){
 
 /* ---------- 工場 ---------- */
 function factory(st,a){
-  const cols=COLORS.slice(0,big()?4:2),N=big()?6:4,SP=big()?125:75,GAP=big()?900:1500;
+  const cols=COLORS.slice(0,L(2,4,6)),N=L(4,6,9),SP=L(75,125,165),GAP=L(1500,900,700),SW=L(99,3,3);
   let tgt=pick(cols),got=0,items=[],tAcc=0,last=null;
   st.innerHTML=`<div class="order"></div><div class="line"><div class="belt"></div></div><div class="boxc"></div>`;
   const ord=st.querySelector('.order'),line=st.querySelector('.line'),box=st.querySelector('.boxc');
   const showOrder=()=>{ord.innerHTML=`${seat(tgt.c)}<span>「${tgt.n}」の シートを あつめよう</span>`;a.say(`${tgt.n}いろの シートを タッチ！`)};
   function spawn(){
-    const c=(Math.random()<.5||last!==tgt)&&last!==null&&Math.random()<.6?tgt:pick(cols);last=c;
+    const c=last!==null&&Math.random()<.45?tgt:pick(cols);last=c;
     const b=document.createElement('button');b.className='part';b.innerHTML=seat(c.c);b.dataset.n=c.n;b.setAttribute('aria-label',c.n+'いろの シート');
     line.appendChild(b);items.push({b,x:-90});
   }
@@ -314,7 +383,7 @@ function factory(st,a){
     a.good();b.classList.add('fly');got++;a.set(got,N);box.insertAdjacentHTML('beforeend',seat(tgt.c));
     setTimeout(()=>b.remove(),400);items=items.filter(o=>o.b!==b);
     if(got>=N){stop();setTimeout(a.finish,500);return}
-    if(big()&&got===3){const o=cols.filter(c=>c!==tgt);tgt=pick(o);showOrder();a.say(`こんどは ${tgt.n}いろ！`)}
+    if(got%SW===0){tgt=pick(cols.filter(c=>c!==tgt));showOrder();a.say(`こんどは ${tgt.n}いろ！`)}
   };
   const stop=loop(dt=>{
     tAcc+=dt*1000;if(tAcc>GAP){tAcc=0;spawn()}
@@ -327,37 +396,44 @@ function factory(st,a){
 
 /* ---------- 消防士 ---------- */
 function fire(st,a){
-  const C=big()?4:3,Rw=big()?3:2,N=big()?15:8,GAP=big()?750:1300,MAX=big()?4:2;
+  const C=L(3,4,4),Rw=L(2,3,4),N=L(8,15,22),GAP=L(1300,750,600),MAX=L(2,4,6);
   let out=0,t=0;
   st.innerHTML=`<div class="bld" style="grid-template-columns:repeat(${C},minmax(0,1fr))">${Array.from({length:C*Rw},(_,i)=>`<button class="win" data-i="${i}" aria-label="まど"></button>`).join('')}</div><div class="truck">🚒💨</div>`;
   const wins=[...st.querySelectorAll('.win')];
-  function light(){const free=wins.filter(w=>!w.classList.contains('fire'));if(st.querySelectorAll('.win.fire').length>=MAX||!free.length)return;const w=pick(free);w.classList.add('fire');w.textContent='🔥';snd(240,.1,'sawtooth',.04)}
+  function light(w){if(!w){const free=wins.filter(w=>!w.classList.contains('fire'));if(st.querySelectorAll('.win.fire').length>=MAX||!free.length)return;w=pick(free)}w.classList.add('fire');w.textContent='🔥';w.dataset.t=performance.now();snd(240,.1,'sawtooth',.04)}
   st.querySelector('.bld').onclick=e=>{
-    const w=e.target.closest('.win');if(!w||!w.classList.contains('fire'))return;
+    const w=e.target.closest('.win');if(!w)return;
+    if(!w.classList.contains('fire')){if(mode==='high'){a.bad(w);a.say('ひの ないまどに みずは もったいない！')}return}
     w.classList.remove('fire');w.textContent='💧';a.good();out++;a.set(out,N);
     setTimeout(()=>{if(w.textContent==='💧')w.textContent=''},350);
     if(out>=N){stop();a.say('ぜんぶ けせた！まちを まもったね');setTimeout(a.finish,700)}
   };
-  const stop=loop(dt=>{t+=dt*1000;if(t>GAP){t=0;light()}});
-  a.set(0,N);a.say('🔥を タッチして みずで けそう！');light();
+  const stop=loop(dt=>{
+    t+=dt*1000;if(t>GAP){t=0;light()}
+    if(mode==='high'){const now=performance.now();for(const w of wins){if(w.classList.contains('fire')&&now-w.dataset.t>3500){w.dataset.t=now;const i=+w.dataset.i,nb=[i-1,i+1,i-C,i+C].filter(j=>j>=0&&j<wins.length&&(j===i-1?i%C:j===i+1?(i+1)%C:1)&&!wins[j].classList.contains('fire'));if(nb.length){light(wins[pick(nb)]);a.say('ひが となりに うつった！いそげ！')}}}}
+  });
+  a.set(0,N);a.say(L('🔥を タッチして みずで けそう！','🔥を タッチして みずで けそう！','ほうっておくと ひが となりに うつるよ！'));light();
   return stop;
 }
 
 /* ---------- 飼育員 ---------- */
 function zoo(st,a){
-  const R=big()?8:5,K=big()?4:2;let r=0,order=shuffle(ANIMALS),cur,lock=false;
-  st.innerHTML=`<div class="ani"></div><div class="foods"></div>`;
-  const ani=st.querySelector('.ani'),foods=st.querySelector('.foods');
+  const R=L(5,8,10),K=L(2,4,6),hi=mode==='high';let r=0,order=shuffle(ANIMALS),cur,lock=false,need=1,fed=0;
+  st.innerHTML=`<div class="ani"></div><div class="fed"></div><div class="foods${hi?' g3':''}"></div>`;
+  const ani=st.querySelector('.ani'),foods=st.querySelector('.foods'),fedEl=st.querySelector('.fed');
   function next(){
-    lock=false;cur=order[r%order.length];ani.classList.remove('eat');ani.textContent=cur[0];
+    lock=false;cur=order[r%order.length];ani.classList.remove('eat');
+    need=hi?2+rnd(3):1;fed=0;ani.style.fontSize=hi?'64px':'';ani.textContent=cur[0].repeat(need);fedEl.textContent='';
     const ch=shuffle([cur,...shuffle(ANIMALS.filter(x=>x!==cur)).slice(0,K-1)]);
-    foods.innerHTML=ch.map(x=>`<button class="btn" data-f="${x[2]}"><span class="em">${x[2]}</span>${big()?`<small>${x[3]}</small>`:''}</button>`).join('');
-    a.say(`${cur[1]}が おなか すいたって！`);
+    foods.innerHTML=ch.map(x=>`<button class="btn" data-f="${x[2]}">${hi?`<span class="nm">${x[3]}</span>`:`<span class="em">${x[2]}</span>${mode==='low'?`<small>${x[3]}</small>`:''}`}</button>`).join('');
+    a.say(hi?`${cur[1]}が ${need}ひき。すきな ごはんを ${need}こ あげよう`:`${cur[1]}が おなか すいたって！`);
   }
   foods.onclick=e=>{
     const b=e.target.closest('[data-f]');if(!b||lock)return;
     if(b.dataset.f!==cur[2]){a.bad(b);a.say(`${cur[1]}は それ たべないみたい`);return}
-    lock=true;a.good();ani.textContent=cur[0]+'💕';ani.classList.add('eat');a.say('もぐもぐ…おいしい！');
+    fed++;a.good();
+    if(fed<need){fedEl.textContent=`${cur[3]} ${fed} / ${need}`;return}
+    lock=true;fedEl.textContent=hi?`${cur[3]} ${fed} / ${need}`:'';ani.textContent=cur[0].repeat(need)+'💕';ani.classList.add('eat');a.say('もぐもぐ…おいしい！');
     r++;a.set(r,R);setTimeout(()=>r>=R?a.finish():next(),1100);
   };
   a.set(0,R);next();
@@ -365,20 +441,26 @@ function zoo(st,a){
 
 /* ---------- 郵便屋さん ---------- */
 function mail(st,a){
-  const H=big()?[['1','いぬやま'],['2','ねこた'],['3','くまの'],['4','うさみ'],['5','とりい'],['6','かえでの']]:[['●','#e84a3c'],['▲','#2f7fd8'],['■','#3aa856'],['★','#f2a541']];
-  const roofs=['#e8503a','#2f7fd8','#3aa856','#f2a541','#9b5de5','#6b7a8f'];
-  const R=big()?8:5;let r=0,tgt,lock=false;
-  st.innerHTML=`<div class="lt"></div><div class="houses"></div>`;
+  const H=L([['●','#e84a3c'],['▲','#2f7fd8'],['■','#3aa856'],['★','#f2a541']],
+            [['1','いぬやま'],['2','ねこた'],['3','くまの'],['4','うさみ'],['5','とりい'],['6','かえでの']],
+            [['1-1','山田'],['1-2','田中'],['1-3','佐藤'],['1-4','鈴木'],['2-1','田中'],['2-2','山田'],['2-3','森'],['2-4','佐藤']]);
+  const roofs=['#e8503a','#2f7fd8','#3aa856','#f2a541','#9b5de5','#6b7a8f','#d9463b','#2a9d8f'];
+  const R=L(5,8,10),hi=mode==='high';let r=0,tgt,lock=false;
+  st.innerHTML=`<div class="lt"></div><div class="houses${hi?' many':''}"></div>`;
   const lt=st.querySelector('.lt'),hs=st.querySelector('.houses');
-  hs.innerHTML=shuffle(H.map((h,i)=>[h,i])).map(([h,i])=>`<button class="house" data-k="${h[0]}" style="--hc:${roofs[i]}"><div class="roof"></div><div class="wall"><span style="font-size:30px">🚪</span><span class="mb" ${big()?'':`style="background:${h[1]}"`}>${big()?`${h[0]}<small>${h[1]}</small>`:h[0]}</span></div></button>`).join('');
+  const key=h=>h[0];
+  hs.innerHTML=(hi?H.map((h,i)=>[h,i]):shuffle(H.map((h,i)=>[h,i]))).map(([h,i])=>`<button class="house" data-k="${key(h)}" style="--hc:${roofs[i]}"><div class="roof"></div><div class="wall">${hi?'':'<span style="font-size:30px">🚪</span>'}<span class="mb" ${mode==='small'?`style="background:${h[1]}"`:''}>${mode==='small'?h[0]:`${h[0]}<small>${h[1]}</small>`}</span></div></button>`).join('');
   function next(){
     lock=false;tgt=pick(H);
-    lt.innerHTML=big()?`<div class="letter">✉️ ${tgt[0]}ばんち<br>${tgt[1]} さんへ</div>`:`<div class="letter"><div class="mk" style="color:${tgt[1]}">${tgt[0]}</div>✉️</div>`;
-    a.say(big()?'あて先を よんで とどけよう':'おなじ マークの いえは どこかな？');
+    const [c,b]=tgt[0].split('-');
+    lt.innerHTML=mode==='small'?`<div class="letter"><div class="mk" style="color:${tgt[1]}">${tgt[0]}</div>✉️</div>`
+      :mode==='low'?`<div class="letter">✉️ ${tgt[0]}ばんち<br>${tgt[1]} さんへ</div>`
+      :`<div class="letter">✉️ にこにこ町 ${c}丁目${b}番地<br>${tgt[1]} 様</div>`;
+    a.say(L('おなじ マークの いえは どこかな？','あて先を よんで とどけよう','おなじ みょうじの いえが あるよ。ばんちも よく みてね'));
   }
   hs.onclick=e=>{
     const b=e.target.closest('.house');if(!b||lock)return;
-    if(b.dataset.k!==tgt[0]){a.bad(b);a.say('その いえじゃ ないみたい');return}
+    if(b.dataset.k!==key(tgt)){a.bad(b);a.say('その いえじゃ ないみたい');return}
     lock=true;a.good();a.say(pick(['とどけてくれて ありがとう！','ゆうびんでーす！','わーい てがみだ！']));
     r++;a.set(r,R);setTimeout(()=>r>=R?a.finish():next(),1000);
   };
